@@ -59,13 +59,28 @@ for d in profundidades:
           f"{gaps[-1]:.4f}")
 
 # Escolha dos três cenários
-i_bom = f1_val.index(max(f1_val))   # maior F1 na validação
-i_over = gaps.index(max(gaps))      # maior diferença treino - validação
-i_under = 0                         # modelo mais simples (profundidade 1)
+# Escolha dos três cenários
+i_bom = f1_val.index(max(f1_val))
+i_over = gaps.index(max(gaps))
+i_under = f1_treino.index(min(f1_treino))
 
-print("\nUnderfitting      : max_depth =", profundidades[i_under])
-print("Boa generalização : max_depth =", profundidades[i_bom])
-print("Overfitting       : max_depth =", profundidades[i_over])
+print("\nUnderfitting: max_depth =", profundidades[i_under])
+print(f"F1 treino: {f1_treino[i_under]:.4f}")
+print(f"F1 validacao: {f1_val[i_under]:.4f}")
+print(f"Gap: {gaps[i_under]:.4f}")
+print("Criterio: menor F1 de treinamento.")
+
+print("\nBoa generalizacao: max_depth =", profundidades[i_bom])
+print(f"F1 treino: {f1_treino[i_bom]:.4f}")
+print(f"F1 validacao: {f1_val[i_bom]:.4f}")
+print(f"Gap: {gaps[i_bom]:.4f}")
+print("Criterio: maior F1 de validacao.")
+
+print("\nOverfitting: max_depth =", profundidades[i_over])
+print(f"F1 treino: {f1_treino[i_over]:.4f}")
+print(f"F1 validacao: {f1_val[i_over]:.4f}")
+print(f"Gap: {gaps[i_over]:.4f}")
+print("Criterio: maior gap de generalizacao.")
 
 # Gráfico: F1 no treino x F1 na validação
 
