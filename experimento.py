@@ -32,6 +32,7 @@ cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 f1_treino, f1_val = [], []
 desvio_treino, desvio_val = [], []
 gaps = []
+precisao_val, recall_val = [], []
 
 print("Depth | F1 treino | F1 val | DP treino | DP val | Precisão val | Recall val | Gap")
 
@@ -50,16 +51,19 @@ for d in profundidades:
 
     gaps.append(f1_treino[-1] - f1_val[-1])
 
+    precisao_val.append(r["test_precision"].mean())
+    recall_val.append(r["test_recall"].mean())
+
     print(f"{d:5d} | {f1_treino[-1]:.4f}    | "
           f"{f1_val[-1]:.4f} | "
           f"{desvio_treino[-1]:.4f}    | "
           f"{desvio_val[-1]:.4f} | "
-          f"{r['test_precision'].mean():.4f}       | "
-          f"{r['test_recall'].mean():.4f}     | "
+          f"{precisao_val[-1]:.4f}       | "
+          f"{recall_val[-1]:.4f}     | "
           f"{gaps[-1]:.4f}")
+    
+# Escolha dos três cenários
 
-# Escolha dos três cenários
-# Escolha dos três cenários
 i_bom = f1_val.index(max(f1_val))
 i_over = gaps.index(max(gaps))
 i_under = f1_treino.index(min(f1_treino))
@@ -116,5 +120,28 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig("grafico.png", dpi=300)
+plt.show()
+plt.close()
+
+# Gráfico comparativo das métricas de validação
+plt.figure(figsize=(10, 6))
+
+plt.plot(profundidades, f1_val,
+         "o-", label="F1-Score", color="blue")
+
+plt.plot(profundidades, precisao_val,
+         "s-", label="Precisão", color="orange")
+
+plt.plot(profundidades, recall_val,
+         "^-", label="Recall", color="green")
+
+plt.title("Comparação das métricas de validação")
+plt.xlabel("max_depth")
+plt.ylabel("Desempenho médio (5-fold)")
+plt.xticks(profundidades)
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig("metricas.png", dpi=300)
 plt.show()
 plt.close()
