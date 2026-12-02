@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import make_moons
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.inspection import DecisionBoundaryDisplay
 
 # Dataset: duas luas com ruído (o ruído é o que permite ver o overfitting)
 X, y = make_moons(n_samples=500, noise=0.3, random_state=42)
@@ -143,5 +144,55 @@ plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig("metricas.png", dpi=300)
+plt.show()
+plt.close()
+
+# Fronteiras de decisão dos três cenários
+fig, eixos = plt.subplots(1, 3, figsize=(16, 5))
+
+cenarios = [
+    ("Underfitting", profundidades[i_under]),
+    ("Boa generalização", profundidades[i_bom]),
+    ("Overfitting", profundidades[i_over])
+]
+
+for eixo, (cenario, profundidade) in zip(eixos, cenarios):
+
+    modelo = DecisionTreeClassifier(
+        max_depth=profundidade,
+        random_state=42
+    )
+
+    modelo.fit(X, y)
+
+    DecisionBoundaryDisplay.from_estimator(
+        modelo, X,
+        response_method="predict",
+        cmap="bwr",
+        alpha=0.2,
+        ax=eixo
+    )
+
+    eixo.scatter(
+        X[y == 0, 0], X[y == 0, 1],
+        color="blue", label="Classe 0",
+        alpha=0.7, s=15
+    )
+
+    eixo.scatter(
+        X[y == 1, 0], X[y == 1, 1],
+        color="red", label="Classe 1",
+        alpha=0.7, s=15
+    )
+
+    eixo.set_title(f"{cenario}\nmax_depth = {profundidade}")
+    eixo.set_xlabel("Atributo 1")
+    eixo.set_ylabel("Atributo 2")
+    eixo.legend()
+
+fig.suptitle("Fronteiras de decisão da Árvore de Decisão")
+
+plt.tight_layout()
+plt.savefig("fronteiras_decisao.png", dpi=300)
 plt.show()
 plt.close()
