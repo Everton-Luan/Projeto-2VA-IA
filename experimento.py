@@ -84,15 +84,37 @@ print("Criterio: maior gap de generalizacao.")
 
 # Gráfico: F1 no treino x F1 na validação
 
-plt.figure()
+plt.figure(figsize=(10, 6))
 
-plt.plot(profundidades, f1_treino, "o-", label="F1 treino")
-plt.plot(profundidades, f1_val, "s-", label="F1 validação")
+plt.errorbar(profundidades, f1_treino,
+             yerr=desvio_treino,
+             fmt="o-", capsize=4,
+             label="F1 treino")
 
+plt.errorbar(profundidades, f1_val,
+             yerr=desvio_val,
+             fmt="s-", capsize=4,
+             label="F1 validacao")
+
+plt.axvline(profundidades[i_under],
+            color="orange", linestyle="--",
+            label="Underfitting")
+
+plt.axvline(profundidades[i_bom],
+            color="green", linestyle="--",
+            label="Boa generalizacao")
+
+plt.axvline(profundidades[i_over],
+            color="red", linestyle="--",
+            label="Overfitting")
+
+plt.title("Desempenho da Arvore de Decisao")
 plt.xlabel("max_depth")
-plt.ylabel("F1 médio (5-fold)")
+plt.ylabel("F1 medio (5-fold)")
+plt.xticks(profundidades)
 plt.legend()
 plt.grid(alpha=0.3)
-plt.savefig("grafico.png", dpi=150)
+plt.tight_layout()
+plt.savefig("grafico.png", dpi=300)
 plt.show()
 plt.close()
