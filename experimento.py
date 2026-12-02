@@ -6,6 +6,23 @@ from sklearn.tree import DecisionTreeClassifier
 # Dataset: duas luas com ruído (o ruído é o que permite ver o overfitting)
 X, y = make_moons(n_samples=500, noise=0.3, random_state=42)
 
+plt.figure(figsize=(8, 6))
+
+plt.scatter(X[y == 0, 0], X[y == 0, 1], 
+            color="blue", label="Classe 0", alpha=0.7)
+
+plt.scatter(X[y == 1, 0], X[y == 1, 1], 
+            color="red", label="Classe 1", alpha=0.7)
+
+plt.title("Distribuição dos dados - Make Moons")
+plt.xlabel("Atributo 1")
+plt.ylabel("Atributo 2")
+plt.legend()
+plt.grid(alpha=0.2)
+plt.savefig("dataset.png", dpi=300)
+plt.show()
+plt.close()
+
 # Hiperparâmetro testado: profundidade máxima da árvore
 profundidades = [1, 2, 3, 4, 5, 7, 10, 15, 25]
 
@@ -36,10 +53,16 @@ print("Boa generalização : max_depth =", profundidades[i_bom])
 print("Overfitting       : max_depth =", profundidades[i_over])
 
 # Gráfico: F1 no treino x F1 na validação
+
+plt.figure()
+
 plt.plot(profundidades, f1_treino, "o-", label="F1 treino")
 plt.plot(profundidades, f1_val, "s-", label="F1 validação")
+
 plt.xlabel("max_depth")
 plt.ylabel("F1 médio (5-fold)")
 plt.legend()
 plt.grid(alpha=0.3)
 plt.savefig("grafico.png", dpi=150)
+plt.show()
+plt.close()
