@@ -1,33 +1,54 @@
-# Projeto 2: efeito de max_depth em uma Árvore de Decisão
+# Projeto 2VA – Inteligência Artificial
 
-**Modelo:** DecisionTreeClassifier. **Hiperparâmetro:** max_depth (9 valores).
-**Dataset:** make_moons (500 amostras, noise=0.3). **Validação:** 5-fold CV.
-Os valores abaixo são médias dos 5 folds.
+## Investigação dos efeitos do hiperparâmetro max_depth em uma Árvore de Decisão
 
-| max_depth | F1 treino | F1 validação | Precisão val. | Recall val. |
-|---|---|---|---|---|
-| 1  | 0.8256 | 0.8042 | 0.7887 | 0.8320 |
-| 2  | 0.9017 | 0.8890 | 0.8651 | 0.9160 |
-| 3  | 0.9021 | 0.8866 | 0.8646 | 0.9120 |
-| 4  | 0.9032 | 0.8832 | 0.8583 | 0.9120 |
-| 5  | 0.9398 | 0.8953 | 0.8998 | 0.8920 |
-| 7  | 0.9595 | 0.8780 | 0.8806 | 0.8760 |
-| 10 | 0.9894 | 0.8602 | 0.8497 | 0.8720 |
-| 15 | 1.0000 | 0.8697 | 0.8608 | 0.8800 |
-| 25 | 1.0000 | 0.8697 | 0.8608 | 0.8800 |
+**Integrantes:**
+- Bruno Leonardo
+- Ana Nínive
+- Everton Luan
+- Letícia Silva
 
-![Gráfico](grafico.png)
+## 1. Introdução
 
-**Underfitting (max_depth = 1):** a árvore faz só um corte e não separa as luas.
-O F1 é baixo no treino (0.826) e na validação (0.804), então o modelo é simples demais.
+Este projeto tem como objetivo investigar a influência do hiperparâmetro `max_depth` no desempenho de uma Árvore de Decisão. A partir da variação da profundidade máxima do modelo, buscamos identificar três situações: underfitting, boa generalização e overfitting.
 
-**Boa generalização (max_depth = 5):** maior F1 de validação (0.895), com diferença
-pequena em relação ao treino (0.940).
+## 2. Modelo e dataset
 
-**Overfitting (max_depth = 15):** o F1 de treino chega a 1.0 (a árvore decorou os
-dados, incluindo o ruído), mas na validação cai para 0.870. É a maior diferença entre
-treino e validação (0.130). Com max_depth = 25 o resultado é igual, pois a árvore já
-está totalmente crescida.
+O modelo escolhido foi o `DecisionTreeClassifier`, disponibilizado pela biblioteca Scikit-learn. O hiperparâmetro `max_depth` determina a profundidade máxima permitida para a árvore, influenciando diretamente sua complexidade.
 
-**Conclusão:** aumentar a profundidade sempre melhora o treino, mas a validação sobe
-até a profundidade 5 e depois piora, o que mostra que a árvore passou a ajustar ruído.
+Utilizamos o dataset sintético Make Moons, composto por duas classes distribuídas no formato de luas entrelaçadas. Escolhemos esse conjunto de dados por possuir apenas dois atributos, facilitando a visualização das amostras e das fronteiras de decisão.
+
+As configurações utilizadas foram:
+
+- Quantidade de amostras: 500;
+- Quantidade de classes: 2;
+- Ruído: 0,3;
+- Semente aleatória: 42.
+
+![Distribuição do dataset Make Moons](dataset.png)
+
+## 3. Metodologia
+
+Foram testados nove valores diferentes para o hiperparâmetro `max_depth`: 1, 2, 3, 4, 5, 7, 10, 15 e 25.
+
+Para cada profundidade, utilizamos a validação cruzada estratificada 5-fold. O dataset foi dividido em cinco partes, sendo quatro utilizadas para treinamento e uma para validação a cada rodada.
+
+Ao todo, foram realizados 45 treinamentos para avaliação. Os demais hiperparâmetros foram mantidos fixos durante o experimento.
+
+As métricas utilizadas foram:
+
+- F1-Score de treinamento;
+- F1-Score de validação;
+- Precisão de validação;
+- Recall de validação;
+- Desvio padrão do F1-Score;
+- Gap de generalização.
+
+O F1-Score médio de validação foi definido como a principal métrica para a escolha do modelo com melhor generalização.
+
+## 4. Resultados obtidos
+
+| max_depth | F1 treino | F1 validação | DP treino | DP validação | Precisão | Recall | Gap |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0,8256 | 0,8042 | 0,0115 | 0,0517 | 0,7887 | 0,8320 | 0,0214 |
+| 2 | 0,9017 | 0,889
