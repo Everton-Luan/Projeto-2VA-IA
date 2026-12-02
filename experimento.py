@@ -31,8 +31,9 @@ cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 f1_treino, f1_val = [], []
 desvio_treino, desvio_val = [], []
+gaps = []
 
-print("Depth | F1 treino | F1 val | DP treino | DP val | Precisão val | Recall val")
+print("Depth | F1 treino | F1 val | DP treino | DP val | Precisão val | Recall val | Gap")
 
 for d in profundidades:
     modelo = DecisionTreeClassifier(max_depth=d, random_state=42)
@@ -47,15 +48,17 @@ for d in profundidades:
     desvio_treino.append(r["train_f1"].std())
     desvio_val.append(r["test_f1"].std())
 
+    gaps.append(f1_treino[-1] - f1_val[-1])
+
     print(f"{d:5d} | {f1_treino[-1]:.4f}    | "
           f"{f1_val[-1]:.4f} | "
           f"{desvio_treino[-1]:.4f}    | "
           f"{desvio_val[-1]:.4f} | "
           f"{r['test_precision'].mean():.4f}       | "
-          f"{r['test_recall'].mean():.4f}")
+          f"{r['test_recall'].mean():.4f}     | "
+          f"{gaps[-1]:.4f}")
 
 # Escolha dos três cenários
-gaps = [t - v for t, v in zip(f1_treino, f1_val)]
 i_bom = f1_val.index(max(f1_val))   # maior F1 na validação
 i_over = gaps.index(max(gaps))      # maior diferença treino - validação
 i_under = 0                         # modelo mais simples (profundidade 1)
