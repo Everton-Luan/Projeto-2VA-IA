@@ -3,7 +3,7 @@ from sklearn.datasets import make_moons
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.inspection import DecisionBoundaryDisplay
-
+import csv
 # Dataset: duas luas com ruído (o ruído é o que permite ver o overfitting)
 X, y = make_moons(n_samples=500, noise=0.3, random_state=42)
 
@@ -196,3 +196,33 @@ plt.tight_layout()
 plt.savefig("fronteiras_decisao.png", dpi=300)
 plt.show()
 plt.close()
+
+# Exportação dos resultados em CSV
+with open("resultados.csv", "w", newline="", encoding="utf-8-sig") as arquivo:
+
+    escritor = csv.writer(arquivo, delimiter=";")
+
+    escritor.writerow([
+        "max_depth",
+        "F1 treino",
+        "F1 validacao",
+        "DP treino",
+        "DP validacao",
+        "Precisao",
+        "Recall",
+        "Gap"
+    ])
+
+    for i in range(len(profundidades)):
+        escritor.writerow([
+            profundidades[i],
+            f"{f1_treino[i]:.4f}".replace(".", ","),
+            f"{f1_val[i]:.4f}".replace(".", ","),
+            f"{desvio_treino[i]:.4f}".replace(".", ","),
+            f"{desvio_val[i]:.4f}".replace(".", ","),
+            f"{precisao_val[i]:.4f}".replace(".", ","),
+            f"{recall_val[i]:.4f}".replace(".", ","),
+            f"{gaps[i]:.4f}".replace(".", ",")
+        ])
+
+print("\nResultados exportados para resultados.csv")
