@@ -1,11 +1,24 @@
+import csv
+
 import matplotlib.pyplot as plt
 from sklearn.datasets import make_moons
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.inspection import DecisionBoundaryDisplay
-import csv
+
+# Configurações do experimento
+SEMENTE = 42
+AMOSTRAS = 500
+RUIDO = 0.3
+FOLDS = 5
+
 # Dataset: duas luas com ruído (o ruído é o que permite ver o overfitting)
-X, y = make_moons(n_samples=500, noise=0.3, random_state=42)
+
+X, y = make_moons(
+    n_samples=AMOSTRAS,
+    noise=RUIDO,
+    random_state=SEMENTE
+)
 
 plt.figure(figsize=(8, 6))
 
@@ -25,10 +38,16 @@ plt.show()
 plt.close()
 
 # Hiperparâmetro testado: profundidade máxima da árvore
+
 profundidades = [1, 2, 3, 4, 5, 7, 10, 15, 25]
 
 # Validação cruzada com 5 folds
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+cv = StratifiedKFold(
+    n_splits=FOLDS,
+    shuffle=True,
+    random_state=SEMENTE
+)
 
 f1_treino, f1_val = [], []
 desvio_treino, desvio_val = [], []
@@ -38,8 +57,10 @@ precisao_val, recall_val = [], []
 print("Depth | F1 treino | F1 val | DP treino | DP val | Precisão val | Recall val | Gap")
 
 for d in profundidades:
-    modelo = DecisionTreeClassifier(max_depth=d, random_state=42)
-
+    modelo = DecisionTreeClassifier(
+        max_depth=d,
+        random_state=SEMENTE
+)
     r = cross_validate(modelo, X, y, cv=cv,
                        scoring=["f1", "precision", "recall"],
                        return_train_score=True)
@@ -160,7 +181,7 @@ for eixo, (cenario, profundidade) in zip(eixos, cenarios):
 
     modelo = DecisionTreeClassifier(
         max_depth=profundidade,
-        random_state=42
+        random_state=SEMENTE
     )
 
     modelo.fit(X, y)
