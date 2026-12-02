@@ -30,17 +30,29 @@ profundidades = [1, 2, 3, 4, 5, 7, 10, 15, 25]
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 f1_treino, f1_val = [], []
-print("depth | F1 treino | F1 val | Precisão val | Recall val")
+desvio_treino, desvio_val = [], []
+
+print("Depth | F1 treino | F1 val | DP treino | DP val | Precisão val | Recall val")
+
 for d in profundidades:
     modelo = DecisionTreeClassifier(max_depth=d, random_state=42)
+
     r = cross_validate(modelo, X, y, cv=cv,
                        scoring=["f1", "precision", "recall"],
                        return_train_score=True)
-    # cada r[...] tem 5 valores (um por fold); tiramos a média
+
     f1_treino.append(r["train_f1"].mean())
     f1_val.append(r["test_f1"].mean())
-    print(f"{d:5d} | {f1_treino[-1]:.4f}    | {f1_val[-1]:.4f} | "
-          f"{r['test_precision'].mean():.4f}       | {r['test_recall'].mean():.4f}")
+
+    desvio_treino.append(r["train_f1"].std())
+    desvio_val.append(r["test_f1"].std())
+
+    print(f"{d:5d} | {f1_treino[-1]:.4f}    | "
+          f"{f1_val[-1]:.4f} | "
+          f"{desvio_treino[-1]:.4f}    | "
+          f"{desvio_val[-1]:.4f} | "
+          f"{r['test_precision'].mean():.4f}       | "
+          f"{r['test_recall'].mean():.4f}")
 
 # Escolha dos três cenários
 gaps = [t - v for t, v in zip(f1_treino, f1_val)]
