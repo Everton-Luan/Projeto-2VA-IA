@@ -1,0 +1,45 @@
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.tree import DecisionTreeClassifier
+
+# Dataset: duas luas com ruído (o ruído é o que permite ver o overfitting)
+X, y = make_moons(n_samples=500, noise=0.3, random_state=42)
+
+# Hiperparâmetro testado: profundidade máxima da árvore
+profundidades = [1, 2, 3, 4, 5, 7, 10, 15, 25]
+
+# Validação cruzada com 5 folds
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+f1_treino, f1_val = [], []
+print("depth | F1 treino | F1 val | Precisão val | Recall val")
+for d in profundidades:
+    modelo = DecisionTreeClassifier(max_depth=d, random_state=42)
+    r = cross_validate(modelo, X, y, cv=cv,
+                       scoring=["f1", "precision", "recall"],
+                       return_train_score=True)
+    # cada r[...] tem 5 valores (um por fold); tiramos a média
+    f1_treino.append(r["train_f1"].mean())
+    f1_val.append(r["test_f1"].mean())
+    print(f"{d:5d} | {f1_treino[-1]:.4f}    | {f1_val[-1]:.4f} | "
+          f"{r['test_precision'].mean():.4f}       | {r['test_recall'].mean():.4f}")
+
+# Escolha dos três cenários
+gaps = [t - v for t, v in zip(f1_treino, f1_val)]
+i_bom = f1_val.index(max(f1_val))   # maior F1 na validação
+i_over = gaps.index(max(gaps))      # maior diferença treino - validação
+i_under = 0                         # modelo mais simples (profundidade 1)
+
+print("\nUnderfitting      : max_depth =", profundidades[i_under])
+print("Boa generalização : max_depth =", profundidades[i_bom])
+print("Overfitting       : max_depth =", profundidades[i_over])
+
+# Gráfico: F1 no treino x F1 na validação
+plt.plot(profundidades, f1_treino, "o-", label="F1 treino")
+plt.plot(profundidades, f1_val, "s-", label="F1 validação")
+plt.xlabel("max_depth")
+plt.ylabel("F1 médio (5-fold)")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.savefig("grafico.png", dpi=150)
